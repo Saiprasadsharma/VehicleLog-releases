@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Delete Your Account</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one readable column of legal text, same tokens as the home page. */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --ink: #16191f;
+  --muted: #5b6270;
+  --line: #dfe2e8;
+  --accent: #d9581b;        /* the app's Ember orange */
+  --accent-ink: #ffffff;
+  --accent-soft: #fbe6da;
+  --phone: #0f1217;
+  --phone-card: #1b1f27;
+  --phone-pill: #262b35;
+  --phone-ink: #eef0f4;
+  --phone-muted: #9aa1ad;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116; --surface: #171b22; --ink: #eceef2; --muted: #9ba2ae; --line: #262b34;
+    --accent: #f07a3c; --accent-ink: #1a0d05; --accent-soft: #3a2216;
+    --phone: #05070a; --phone-card: #161a21; --phone-pill: #222731;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1116; --surface: #171b22; --ink: #eceef2; --muted: #9ba2ae; --line: #262b34;
+  --accent: #f07a3c; --accent-ink: #1a0d05; --accent-soft: #3a2216;
+  --phone: #05070a; --phone-card: #161a21; --phone-pill: #222731;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.7 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.doc { max-width: 720px; margin: 0 auto; padding-block: 24px 56px; }
+.back { font: 500 14px var(--body); color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--ink); }
+h1 { font: 800 clamp(34px, 6vw, 48px)/1.05 var(--display); letter-spacing: -0.01em; margin: 28px 0 8px; text-wrap: balance; }
+.date { font: 500 13px var(--mono); color: var(--muted); }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 22px; margin: 28px 0 8px; }
+.summary p { margin: 0; }
+h2 { font: 700 22px/1.25 var(--display); margin: 40px 0 10px; text-wrap: balance; }
+p, li { color: var(--ink); }
+ul { padding-left: 1.2em; display: grid; gap: 6px; }
+.table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 13px var(--body); color: var(--muted); background: var(--surface); }
+tr:last-child td { border-bottom: 0; }
+footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<main class="doc">
+  <a class="back" href="index.html">← Vehicle Log</a>
+  <h1>Delete your account</h1>
+  <p class="date">Vehicle Log · account and data deletion</p>
+
+  <div class="summary"><p>Signing in to Vehicle Log is optional. If you signed in, you can delete that account at any time. What you logged lives on your phone, not with us.</p></div>
+
+  <h2>In the app</h2>
+  <ul>
+    <li>Open Vehicle Log and go to <b>More</b>.</li>
+    <li>Tap your name at the top, then <b>Delete account</b>, and confirm.</li>
+    <li>Google may ask you to pick your account once more to confirm it's you.</li>
+  </ul>
+
+  <h2>If you no longer have the app</h2>
+  <p>Email <b>vehiclelog.help@gmail.com</b> from the Google account you signed in with, with the subject “Delete my account”. It's done within 7 days, and you'll get a reply when it is.</p>
+
+  <h2>What gets deleted</h2>
+  <ul>
+    <li>Your sign-in (Google account link).</li>
+    <li>The profile kept with it: name, email, app and Android version, first and last time seen, and usage counts (times opened, number of vehicles and entries, latest entry date, whether Drive backup is on).</li>
+  </ul>
+  <p>Nothing is kept afterwards, apart from anonymous app statistics and crash reports, which aren't linked to your name or email.</p>
+
+  <h2>What stays with you</h2>
+  <ul>
+    <li><b>Your records on the phone</b> (vehicles, fill-ups, expenses and the rest). Uninstall the app, or clear its data in Android settings, to remove them.</li>
+    <li><b>Backups in your Google Drive.</b> Delete them in Google Drive → Settings → Manage apps → Vehicle Log → Delete hidden app data.</li>
+  </ul>
+
+  <footer><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vehicle Log on the web</title>
+<meta name="description" content="See your Vehicle Log records, mileage and documents in the browser, straight from your own Google Drive.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+/* Same tokens as the main site: cool neutrals, the app's Ember orange. */
+:root {
+  --bg: #f3f4f6; --surface: #ffffff; --ink: #16191f; --muted: #5b6270; --line: #dfe2e8;
+  --accent: #d9581b; --accent-ink: #ffffff; --accent-soft: #fbe6da; --warn: #b45309; --bad: #b42318;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116; --surface: #171b22; --ink: #eceef2; --muted: #9ba2ae; --line: #262b34;
+    --accent: #f07a3c; --accent-ink: #1a0d05; --accent-soft: #3a2216; --warn: #f0a050; --bad: #f97066;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1116; --surface: #171b22; --ink: #eceef2; --muted: #9ba2ae; --line: #262b34;
+  --accent: #f07a3c; --accent-ink: #1a0d05; --accent-soft: #3a2216; --warn: #f0a050; --bad: #f97066;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 960px; margin: 0 auto; padding-block: 20px 48px; }
+h1, h2 { font-family: var(--display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent); }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-family: var(--display); font-weight: 800; font-size: 20px; }
+.brand img { width: 32px; height: 32px; border-radius: 9px; }
+.btn { border: 0; border-radius: 999px; padding: 10px 18px; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+/* Signed out */
+.intro { display: grid; gap: 14px; padding: 28px; }
+.intro h1 { font-size: clamp(28px, 5vw, 42px); }
+.intro ul { margin: 0; padding-left: 20px; color: var(--muted); }
+
+/* Signed in */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat .v { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.2; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.month { display: flex; justify-content: space-between; gap: 8px; padding: 14px 2px 6px; font-weight: 600; }
+.row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 2px; border-top: 1px solid var(--line); }
+.row .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); font-size: 17px; }
+.row .t { font-weight: 600; overflow-wrap: anywhere; }
+.row .s { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.row .amt { text-align: right; font-family: var(--mono); font-weight: 500; white-space: nowrap; }
+.doc { padding: 10px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; }
+.doc:first-of-type { border-top: 0; }
+.soon { color: var(--warn); font-weight: 600; }
+.late { color: var(--bad); font-weight: 600; }
+.status { margin: 10px 0 0; }
+.more { margin-top: 12px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><img src="icon.png" alt="">Vehicle Log</a>
+    <div>
+      <button id="signout" class="btn ghost" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <!-- Signed out -->
+  <section id="out" class="card intro">
+    <h1>Your logbook, in the browser</h1>
+    <p class="muted">Sign in with the Google account you use in the app. The page reads your records straight from your own Google Drive (the hidden folder the app syncs to). Nothing goes through any server of ours, and nothing is kept after you close the tab.</p>
+    <ul class="small">
+      <li>Turn on <b>Backup &amp; restore → Sync with my other phones</b> in the app first: that's what puts your records where this page can read them.</li>
+      <li>Read only for now: add and edit in the app.</li>
+    </ul>
+    <div><button id="signin" class="btn">Sign in with Google</button></div>
+    <p id="msg" class="small muted status" role="status"></p>
+  </section>
+
+  <!-- Signed in -->
+  <section id="in" hidden>
+    <div class="chips" id="vehicles" role="group" aria-label="Vehicles"></div>
+    <div class="stats" id="stats"></div>
+    <div class="cols">
+      <div class="card">
+        <h2 style="font-size:20px">History</h2>
+        <div id="history"></div>
+        <button id="more" class="btn ghost more" hidden>Show more</button>
+      </div>
+      <div style="display:grid; gap:14px">
+        <div class="card">
+          <h2 style="font-size:20px">Documents</h2>
+          <div id="docs" class="small"></div>
+        </div>
+        <div class="card">
+          <h2 style="font-size:20px">Coming up</h2>
+          <div id="due" class="small"></div>
+        </div>
+      </div>
+    </div>
+    <p id="synced" class="small muted status"></p>
+  </section>
+</div>
+
+<script>
+// The "Vehicle Log" Google Cloud project's web client (the same project as the app, so it can read the app's Drive folder).
+const CLIENT_ID = "505914262396-sbjrls7010n5m2ir66ejbvckunbr1qu9.apps.googleusercontent.com";
+const SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+const $ = id => document.getElementById(id);
+let token = null, data = null, vehicleSync = null, shown = 40;
+
+function say(t) { $("msg").textContent = t; }
+
+$("signin").onclick = () => {
+  if (!window.google?.accounts?.oauth2) { say("Google sign-in is still loading. Try again in a moment."); return; }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID, scope: SCOPE,
+    callback: r => {
+      if (r.error) { say("Sign-in didn't finish: " + r.error); return; }
+      token = r.access_token; load();
+    }
+  });
+  client.requestAccessToken();
+};
+$("signout").onclick = () => {
+  if (token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token, () => {});
+  token = null; data = null;
+  $("in").hidden = true; $("out").hidden = false; $("signout").hidden = true; say("Signed out.");
+};
+
+async function drive(path) {
+  const r = await fetch("https://www.googleapis.com/drive/v3/" + path, { headers: { Authorization: "Bearer " + token } });
+  if (!r.ok) throw new Error(r.status === 401 ? "Sign-in expired, sign in again." : "Google Drive said " + r.status + ".");
+  return r;
+}
+
+async function load() {
+  say("Reading your Drive…");
+  try {
+    const q = encodeURIComponent("appProperties has { key='vl' and value='sync' }");
+    const list = await (await drive(`files?spaces=appDataFolder&q=${q}&orderBy=modifiedTime desc&fields=files(id,modifiedTime,appProperties)`)).json();
+    if (!list.files?.length) {
+      say("No synced records found. In the app, turn on Backup & restore → Sync with my other phones, then reload this page.");
+      return;
+    }
+    // Each phone's file has everything it has merged in; the newest one is the most complete.
+    const f = list.files[0];
+    data = await (await drive(`files/${f.id}?alt=media`)).json();
+    data.modified = f.modifiedTime;
+    $("out").hidden = true; $("in").hidden = false; $("signout").hidden = false;
+    render();
+  } catch (e) { say(e.message); }
+}
+
+// ---------- helpers
+const T = n => data.tables?.[n] || [];
+const money = v => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: v % 1 ? 2 : 0 }).format(v);
+const num = (v, d = 0) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: d }).format(v);
+const day = ms => new Date(ms).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+const date = ms => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function unitOf(v) { return v.distanceUnit === "MILES" ? "mi" : v.distanceUnit === "HOURS" ? "h" : "km"; }
+function lookup(sync) { return T("lookups").find(l => l.syncId === sync)?.name; }
+const vol = r => r.volume ?? (r.totalCost && r.price ? r.totalCost / r.price : 0);
+const cost = r => r.totalCost ?? (r.volume && r.price ? r.volume * r.price : 0);
+
+function efficiency(fills) {
+  // Full tank to full tank: the distance between two full fills over the fuel put in after the first.
+  const f = [...fills].sort((a, b) => a.odometer - b.odometer);
+  let dist = 0, litres = 0, prevFull = null, since = 0;
+  for (const r of f) {
+    if (r.missedPrevious) { prevFull = r.fullTank ? r : null; since = 0; continue; }
+    since += vol(r);
+    if (r.fullTank) {
+      if (prevFull) { dist += r.odometer - prevFull.odometer; litres += since; }
+      prevFull = r; since = 0;
+    }
+  }
+  return litres > 0 ? dist / litres : null;
+}
+
+function render() {
+  const vehicles = T("vehicles").filter(v => v.active !== 0);
+  if (!vehicleSync || !vehicles.some(v => v.syncId === vehicleSync)) vehicleSync = vehicles[0]?.syncId;
+  $("vehicles").innerHTML = vehicles.map(v =>
+    `<button class="chip" aria-pressed="${v.syncId === vehicleSync}" data-v="${v.syncId}">${esc(v.name)}</button>`).join("");
+  $("vehicles").querySelectorAll("button").forEach(b => b.onclick = () => { vehicleSync = b.dataset.v; shown = 40; render(); });
+  const v = vehicles.find(x => x.syncId === vehicleSync);
+  if (!v) { $("stats").innerHTML = `<div class="card">No vehicles yet.</div>`; return; }
+  const unit = unitOf(v);
+  const mine = n => T(n).filter(r => r.vehicleId === v.syncId);
+  const fills = mine("refuels"), costs = mine("cost_records"), readings = mine("readings"), trips = mine("trips");
+
+  // Summary
+  const odo = Math.max(0, ...fills.map(r => r.odometer), ...readings.map(r => r.odometer), ...costs.map(r => r.odometer || 0));
+  const eff = efficiency(fills);
+  const now = new Date(), monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const costTotal = c => (c.lines || []).reduce((s, l) => s + (l.amount || 0), 0) - (c.discount || 0);
+  const thisMonth = fills.filter(r => r.dateTime >= monthStart).reduce((s, r) => s + cost(r), 0)
+    + costs.filter(c => c.dateTime >= monthStart && c.kind !== "INCOME").reduce((s, c) => s + costTotal(c), 0);
+  $("stats").innerHTML = [
+    ["Odometer", odo ? `${num(odo)} ${unit}` : "–", [v.make, v.model].filter(Boolean).join(" ")],
+    ["Fuel efficiency", eff ? `${num(eff, 2)} ${unit}/L` : "–", "full tank to full tank"],
+    ["This month", money(thisMonth), now.toLocaleDateString("en-IN", { month: "long" })],
+    ["Fill-ups", num(fills.length), `${num(costs.length)} services & expenses`]
+  ].map(([l, val, s]) => `<div class="card stat"><div class="label">${l}</div><div class="v">${esc(val)}</div><div class="small muted">${esc(s)}</div></div>`).join("");
+
+  // History: newest first, by month
+  const items = [
+    ...fills.map(r => ({ at: r.dateTime, ic: "⛽", t: lookup(r.fuelId) || "Fill-up",
+      s: [r.odometer && `${num(r.odometer)} ${unit}`, vol(r) && `${num(vol(r), 2)} L`, r.price && `${money(r.price)}/L`, lookup(r.stationId)].filter(Boolean).join(" · "), amt: cost(r) })),
+    ...costs.map(c => ({ at: c.dateTime, ic: c.kind === "SERVICE" ? "🔧" : c.kind === "INCOME" ? "💰" : "🧾",
+      t: c.title || (c.lines || []).map(l => lookup(l.typeId)).filter(Boolean).join(", ") || (c.kind === "SERVICE" ? "Service" : "Expense"),
+      s: [c.odometer && `${num(c.odometer)} ${unit}`, c.kind === "SERVICE" ? "Service" : c.kind === "INCOME" ? "Income" : "Expense", lookup(c.placeId)].filter(Boolean).join(" · "),
+      amt: costTotal(c) * (c.kind === "INCOME" ? -1 : 1) })),
+    ...readings.map(r => ({ at: r.dateTime, ic: "📍", t: r.notes || "Odometer", s: `${num(r.odometer)} ${unit}`, amt: null })),
+    ...trips.map(t => ({ at: t.startDateTime, ic: "🛣️", t: t.name || [t.origin, t.destination].filter(Boolean).join(" → ") || "Trip",
+      s: [t.endOdometer && t.startOdometer && `${num(t.endOdometer - t.startOdometer)} ${unit}`, [t.origin, t.destination].filter(Boolean).join(" → ")].filter(Boolean).join(" · "), amt: null }))
+  ].sort((a, b) => b.at - a.at);
+  let html = "", month = "";
+  for (const it of items.slice(0, shown)) {
+    const m = new Date(it.at).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    if (m !== month) {
+      month = m;
+      const d = new Date(it.at), s = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), e = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
+      const total = items.filter(x => x.at >= s && x.at < e && x.amt).reduce((a, x) => a + x.amt, 0);
+      html += `<div class="month"><span>${esc(m)}</span><span class="muted">${total ? money(total) : ""}</span></div>`;
+    }
+    html += `<div class="row"><div class="ic" aria-hidden="true">${it.ic}</div><div><div class="t">${esc(it.t)}</div><div class="s">${esc(day(it.at))}${it.s ? " · " + esc(it.s) : ""}</div></div><div class="amt">${it.amt ? money(it.amt) : ""}</div></div>`;
+  }
+  $("history").innerHTML = html || `<p class="muted small" style="margin-top:8px">Nothing logged yet.</p>`;
+  $("more").hidden = items.length <= shown;
+  $("more").onclick = () => { shown += 60; render(); };
+
+  // Documents: current ones, soonest expiry first
+  const docName = { INSURANCE: "Insurance", PUC: "PUC", RC: "Registration (RC)", FITNESS: "Fitness certificate", PERMIT: "Permit", WARRANTY: "Warranty", DRIVING_LICENCE: "Driving licence", OTHER: "Document" };
+  const docs = T("documents").filter(d => d.current !== 0 && (d.vehicleId === v.syncId || d.vehicleId == null))
+    .sort((a, b) => (a.expiryDate || Infinity) - (b.expiryDate || Infinity));
+  $("docs").innerHTML = docs.map(d => {
+    const left = d.expiryDate ? Math.ceil((d.expiryDate - Date.now()) / 864e5) : null;
+    const when = left == null ? "" : left < 0 ? `<span class="late">expired ${date(d.expiryDate)}</span>`
+      : left <= 30 ? `<span class="soon">${left} days left</span>` : `till ${date(d.expiryDate)}`;
+    return `<div class="doc"><div><b>${esc(d.title || docName[d.type] || d.type)}</b><div class="muted">${esc([d.provider, d.number].filter(Boolean).join(" · "))}</div></div><div style="text-align:right">${when}</div></div>`;
+  }).join("") || `<p class="muted" style="margin-top:8px">No documents.</p>`;
+
+  // Coming up: active reminders
+  const due = mine("reminders").filter(r => r.active !== 0)
+    .map(r => ({ name: lookup(r.typeId) || "Reminder", km: r.dueOdometer ? r.dueOdometer - odo : null, days: r.dueDate ? Math.ceil((r.dueDate - Date.now()) / 864e5) : null }))
+    .sort((a, b) => Math.min(a.days ?? 1e9, (a.km ?? 1e9) / 40) - Math.min(b.days ?? 1e9, (b.km ?? 1e9) / 40));
+  $("due").innerHTML = due.map(r => {
+    const bits = [r.km != null && (r.km < 0 ? `<span class="late">${num(-r.km)} ${unit} overdue</span>` : `in ${num(r.km)} ${unit}`),
+      r.days != null && (r.days < 0 ? `<span class="late">${-r.days} days overdue</span>` : `in ${r.days} days`)].filter(Boolean).join(" · ");
+    return `<div class="doc"><b>${esc(r.name)}</b><div style="text-align:right">${bits}</div></div>`;
+  }).join("") || `<p class="muted" style="margin-top:8px">Nothing set.</p>`;
+
+  $("synced").textContent = `From ${data.deviceName || "your phone"}, synced ${new Date(data.modified).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}. Reload the page for newer changes.`;
+}
+</script>
+</body>
+</html>
